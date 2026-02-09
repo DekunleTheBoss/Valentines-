@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine 💘</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg,#ff4d6d,#ff85a1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+.card {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,.3);
+  z-index: 10;
+  width: 350px;
+  position: relative;
+}
+
+button {
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  margin: 10px;
+}
+
+#yes {
+  padding: 18px 40px;
+  font-size: 22px;
+  background: #ff4d6d;
+  color: white;
+}
+
+#no {
+  padding: 10px 20px;
+  font-size: 14px;
+  background: #ccc;
+  position: absolute;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+  border: 1px solid #ddd;
+}
+
+.heart {
+  position: fixed;
+  animation: floatUp 4s linear forwards;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-600px); opacity: 0; }
+}
+
+.brick, .explosion {
+  position: fixed;
+  width: 40px;
+  height: 40px;
+  background: orange;
+  animation: boom 1.5s forwards;
+}
+
+@keyframes boom {
+  to {
+    transform: translate(
+      calc(-200px + 400px * var(--x)),
+      calc(-200px + 400px * var(--y))
+    ) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.glow {
+  font-size: 30px;
+  color: white;
+  text-shadow: 0 0 10px #ff4d6d,
+               0 0 20px #ff4d6d,
+               0 0 40px #ff85a1;
+}
+
+.memory {
+  font-size: 40px;
+  color: white;
+  animation: fadeIn 2s forwards;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: scale(.8);}
+  to {opacity: 1; transform: scale(1);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+  <h1>Will you be my Valentine? 💘</h1>
+  <button id="yes" onclick="valentineYes()">YES 😍</button>
+  <button id="no">No 🙃</button>
+</div>
+
+<audio id="typeSound" src="https://assets.mixkit.co/sfx/preview/mixkit-keyboard-typing-1386.mp3"></audio>
+<audio id="popSound" src="https://assets.mixkit.co/sfx/preview/mixkit-fast-small-sweep-transition-166.mp3"></audio>
+
+<script>
+/* RUNAWAY NO */
+const noBtn = document.getElementById("no");
+noBtn.addEventListener("mouseenter", () => {
+  noBtn.style.left = Math.random() * (window.innerWidth - 80) + "px";
+  noBtn.style.top = Math.random() * (window.innerHeight - 40) + "px";
+});
+
+/* EFFECTS */
+function confetti() {
+  for (let i=0;i<60;i++) {
+    let c=document.createElement("div");
+    c.className="explosion";
+    c.style.left="50vw";
+    c.style.top="50vh";
+    c.style.setProperty("--x",Math.random());
+    c.style.setProperty("--y",Math.random());
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),1500);
+  }
+}
+
+function hearts() {
+  setInterval(()=>{
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    h.style.bottom="0";
+    h.style.fontSize=(20+Math.random()*30)+"px";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),4000);
+  },200);
+}
+
+/* FLOW */
+function valentineYes() {
+  confetti();
+  document.getElementById("card").innerHTML=`
+    <h1>Will you go out with me? 💕</h1>
+    <button id="yes" onclick="goOutYes()">YES 😍</button>
+    <button id="no" onclick="goOutNo()">No 😬</button>
+  `;
+}
+
+let wrongCount = 0;
+
+function goOutNo() {
+  let pass = prompt("Enter Password 🔐");
+  if (pass === "08-01") {
+    collapseScreen();
+  } else {
+    wrongCount++;
+    if (wrongCount >= 3) {
+      explodeAndHate();
+    } else {
+      alert(`Wrong password 😏 (${wrongCount}/3)`);
+    }
+  }
+}
+
+function collapseScreen() {
+  document.body.style.background="#000";
+  for (let i=0;i<100;i++){
+    let b=document.createElement("div");
+    b.className="brick";
+    b.style.left=Math.random()*100+"vw";
+    b.style.top=Math.random()*100+"vh";
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),2000);
+  }
+}
+
+function explodeAndHate() {
+  confetti();
+  document.body.innerHTML=`
+    <div style="color:red;font-size:50px;text-align:center;">
+      I HATE YOU 💥
+    </div>
+  `;
+  setTimeout(()=>window.close(),1500);
+}
+
+function goOutYes() {
+  hearts();
+  document.getElementById("card").innerHTML=`
+    <h1 id="typeText"></h1>
+    <p>Why do you want to go out with me? 🥰</p>
+    <textarea id="reason" placeholder="Type your reasons..."></textarea>
+    <button id="yes" onclick="showReason()">Send ❤️</button>
+  `;
+  typeName("I LOVE YOU ADERINSOLA ❤️");
+}
+
+function typeName(text) {
+  const el=document.getElementById("typeText");
+  const sound=document.getElementById("typeSound");
+  let i=0;
+  const t=setInterval(()=>{
+    el.innerHTML+=text[i];
+    sound.currentTime=0;
+    sound.play();
+    if(i===6){ clearInterval(t); setTimeout(()=>typeName(text.slice(i+1)),1200); return;}
+    i++;
+    if(i>=text.length){ clearInterval(t); }
+  },120);
+}
+
+let finalReason = "";
+
+function showReason() {
+  finalReason = document.getElementById("reason").value || "Because I love you ❤️";
+  document.getElementById("card").innerHTML=`
+    <div class="glow">"${finalReason}"</div>
+    <button id="yes" onclick="saveMemory()">Save Memory 💾</button>
+  `;
+}
+
+function saveMemory() {
+  document.body.innerHTML=`
+    <div class="memory">💾 Memory Saved<br><br>I Love You Forever ❤️</div>
+  `;
+  setTimeout(()=>{
+    const msg = encodeURIComponent(
+      `I Love you Adekunle and I will be your Valentine ❤️\nReason: ${finalReason}`
+    );
+    window.open(`https://wa.me/?text=${msg}`,"_blank");
+  },2000);
+}
+</script>
+
+</body>
+</html>
